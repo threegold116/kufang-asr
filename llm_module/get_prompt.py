@@ -1,0 +1,208 @@
+get_args_prompt_template = '''
+你能帮助人类解决他们的问题，你要遵循以下指令行动：
+你要请根据输入的文本描述得到对应的json输出，json内包含参数的名称及对应取值。
+
+1.参数的取值范围及含义如下：
+{args_description}
+2.关于零星出库与出库的区别及备注：
+{bit_out_description}
+3.入库只能整箱；出库可整箱或零星。
+4.零星出库时：ioNum=null, bitOutFlag="Y", bitOutNum=出库数量;整箱出库/入库：ioNum=整箱数量, bitOutFlag="N"/"Y", bitOutNum=null。bitOutNum和ioNum不能同时为null或同时取值。
+5.只输出对应的json。
+6.入库的替换词有"入"、"存"、"退还"
+7.出库的替换词有"出"、"给我"、"拿"、"借出"
+7.输入文本可能存在语音识别错误，请根据上下文和常见错误模式进行纠正：
+- "三项"、"五项" 通常应该是 "三箱"、"五箱"
+- "从一箱单相表"通常应该是 "存一箱单相表"
+
+{fewshot}
+
+问题：{question}
+回答：
+'''
+
+
+def get_args_description(args_json=None):
+    '''
+    得到对应参数及其描述
+    '''
+    def get_device_type(device_type_json=None,description="代表出入库的设备类型"):
+        '''
+        得到对应设备类型的描述
+        '''
+        device_type_description = {
+            "THREE": "三相表",
+            "ONE": "单相表"
+        }
+        if device_type_json !=None:
+            device_type_description = device_type_json
+        device_prompt = description+"，取值及含义为"
+        for key,value in device_type_description.items():
+            device_prompt += f"'{key}'对应'{value}',"
+        device_prompt=device_prompt[:-1]
+        return device_prompt
+    def get_io_num(io_num_json=None,description="代表出入库的箱数量"):
+        '''
+        得到对应整箱出入库数量的描述
+        '''
+        io_num_description = {
+            "null": "零星出库时取值",
+            "整数": "整箱出库数量",
+        }
+        if io_num_json !=None:
+            io_num_description = io_num_json
+        io_num_prompt = description+"，取值及含义为"
+        for key,value in io_num_description.items():
+            io_num_prompt += f"'{key}'对应'{value}',"
+        io_num_prompt=io_num_prompt[:-1]
+        return io_num_prompt
+    def get_remark(remark_json=None,description="代表出库或者入库的备注"):
+        '''
+        得到对应备注的描述
+        '''
+        remark_description = {
+            "入库": "入库时取值",
+            "出库": "出库时取值",
+        }
+        if remark_json !=None:
+            remark_description = remark_json
+        remark_prompt = description+"，取值及含义为"
+        for key,value in remark_description.items():
+            remark_prompt += f"'{key}'对应'{value}',"
+        remark_prompt=remark_prompt[:-1]
+        return remark_prompt
+    def get_io_flag(io_flag_json=None,description="代表出库或者入库的标志"):
+        '''
+        得到对应出入库标志的描述
+        '''
+        io_flag_description = {
+            "0": "入库时取值",
+            "1": "出库时取值",
+        }
+        if io_flag_json !=None:
+            io_flag_description = io_flag_json
+        io_flag_prompt = description+"，取值及含义为"
+        for key,value in io_flag_description.items():
+            io_flag_prompt += f"'{key}'对应'{value}',"
+        io_flag_prompt=io_flag_prompt[:-1]
+        return io_flag_prompt
+    def get_bit_out_flag(bit_out_flag_json=None,description="代表是否零星出库的标志"):
+        '''
+        得到对应是否零星出库标志的描述
+        '''
+        bit_out_flag_description = {
+            "Y": "零星出库时取值",
+            "N": "整箱出库数量时取值",
+        }
+        if bit_out_flag_json !=None:
+            bit_out_flag_description = bit_out_flag_json
+        bit_out_flag_prompt = description+"，取值及含义为"
+        for key,value in bit_out_flag_description.items():
+            bit_out_flag_prompt += f"'{key}'对应'{value}',"
+        bit_out_flag_prompt=bit_out_flag_prompt[:-1]
+        return bit_out_flag_prompt
+    def get_bit_out_num(bit_out_num_json=None,description="代表零星出库的数量"):
+        '''
+        得到对应零星出库数量的描述
+        '''
+        bit_out_num_description = {
+            "null": "整箱出库时取值",
+            "整数": "零星出库时的数量",
+        }
+        if bit_out_num_json !=None:
+            bit_out_num_description = bit_out_num_json
+        bit_out_num_prompt = description+"，取值及含义为"
+        for key,value in bit_out_num_description.items():
+            bit_out_num_prompt += f"'{key}'对应'{value}',"
+        bit_out_num_prompt=bit_out_num_prompt[:-1]
+        return bit_out_num_prompt
+    args_description = {
+        "deviceType": f"{get_device_type()}",
+        "ioNum": f"{get_io_num()}",
+        "remark": f"{get_remark()}",
+        "ioFlag": f"{get_io_flag()}",
+        "bitOutFlag": f"{get_bit_out_flag()}",
+        "bitOutNum": f"{get_bit_out_num()}"
+    }
+    description_prompt = ''
+    for i,key in enumerate(args_description.keys()):
+        description_prompt += f"({str(i+1)})'{key}':{args_description[key]};\n"
+    return description_prompt
+def get_bit_out_description(description="每种设备每箱可装的数量一定，如果用户指定的出库数量不足一箱，则需要零星出库。而入库则只能整箱入库,不足一箱按一箱算。用户指定的出库数量大于等于一箱的数量时则需要多箱出库。"):
+    bit_io_config = {"三相表":4,"单相表":12
+                     }
+    # bit_out_description = description+"每种设备每箱可装的数量为："
+    bit_out_description = ""
+    for key,value in bit_io_config.items():
+        bit_out_description+=f"{key}每箱可装{value}块，"
+    bit_out_description=bit_out_description[:-1]+"."+ description+"."+"例如：入库4块单相表，则需要整箱入库，出库4块单相表，则需要零星出库。而出库5块三相表，或出库18块单相表，则需要出库两整箱。"
+    return bit_out_description
+def get_fewshot():
+    fewshot_json=[
+        {
+            "question":"入库十块单相表",
+            "answer": '''
+            {
+            "deviceType": "ONE", 
+            "ioNum": 1, 
+            "remark": "入库", 
+            "ioFlag":"0", 
+            "bitOutFlag":"N",
+            "bitOutNum":null
+            }'''
+        },
+        {
+            "question":"入库一箱三相表",
+            "answer": '''
+            {
+            "deviceType": "THREE", 
+            "ioNum": 1, 
+            "remark": "入库", 
+            "ioFlag":"0", 
+            "bitOutFlag":"N",
+            "bitOutNum":null
+            }'''
+        },
+        {
+            "question":" 出库3台单相表",
+            "answer": '''
+            {
+            "deviceType": "ONE", 
+            "ioNum": null, 
+            "remark": "出库", 
+            "ioFlag":"1", 
+            "bitOutFlag":"Y",
+            "bitOutNum":3
+            }'''
+        },
+        {  
+            "question":"给我两箱单项表",
+            "answer": '''
+            {
+            "deviceType": "ONE",
+            "ioNum": 2,
+            "remark": "出库",
+            "ioFlag": "1",
+            "bitOutFlag": "N",
+            "bitOutNum":null
+            }
+            '''
+        }
+    ]
+    few_shot_prompt=""
+    for i in range(len(fewshot_json)):
+        few_shot_prompt+=f"问题：{fewshot_json[i]['question']}\n"
+        few_shot_prompt+=f"回答：\n```json\n{fewshot_json[i]['answer']}\n```\n"
+    few_shot_prompt=few_shot_prompt[:-1]
+    return few_shot_prompt
+    
+def get_question_prompt(question,is_fewshot=True):
+    prompt = get_args_prompt_template.format(
+        args_description=get_args_description(),
+        bit_out_description=get_bit_out_description(),
+        question=question,
+        fewshot=get_fewshot() if is_fewshot else ""
+    )
+    print(prompt)
+    return prompt
+    

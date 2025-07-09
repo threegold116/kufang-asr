@@ -1,0 +1,1 @@
+from .FireRedASR.get_asr_text import get_asr_text
