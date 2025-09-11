@@ -3,7 +3,22 @@
 2. bash launch_api_server.sh
 
 #### 测试方法
-测试api： conda activate kagent && python test_api.py
+1. conda activate kagent && python test_api.py
+2. 手动curl测试
+```bash
+curl -X POST "http://localhost:8000/process_audio" \
+     -F "audio_file=@/path/to/your/audio.wav" \
+     -H "accept: application/json"
+```
+
+## API接口说明
+api地址：http://localhost:8999
+
+### POST /process_audio
+上传音频文件进行处理
+
+**请求参数:**
+- `audio_file`: 音频文件
 
 **响应格式:**
 ```json
