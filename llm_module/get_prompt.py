@@ -195,12 +195,45 @@ def get_fewshot():
         few_shot_prompt+=f"回答：\n```json\n{fewshot_json[i]['answer']}\n```\n"
     few_shot_prompt=few_shot_prompt[:-1]
     return few_shot_prompt
+
+def post_process_question(question):
+    """
+    对ASR识别的问题文本进行后处理
+    """
+    # 去除首尾空白字符
+    question = question.strip()
     
+    if len(question) >= 3:
+        pre_seq = question[:-3]
+        # 将"项"替换为"箱"
+        pre_seq = pre_seq.replace("项", "箱")
+        question = pre_seq + question[-3:]
+        
+        # 检查最后三个字是否为"单相表"或"三相表"
+        last_three = question[-3:]
+        
+        # 如果最后三个字不是"单相表"或"三相表"，尝试修正
+        if last_three not in ["单相表", "三相表"]:
+            # 根据文本内容推测
+            if "单" in last_three or "一" in last_three:
+                question = pre_seq + "单相表"
+            elif "三" in last_three:
+                question = pre_seq + "三相表"
+            else:
+                # 默认添加三相表
+                question = pre_seq + "三相表"
+    
+    return question
+
 def get_question_prompt(question,is_fewshot=True):
+    # 暂时注释掉后处理
+    # processed_question = post_process_question(question)
+    processed_question = question.strip()
+    
     prompt = get_args_prompt_template.format(
         args_description=get_args_description(),
         bit_out_description=get_bit_out_description(),
-        question=question,
+        question=processed_question,
         fewshot=get_fewshot() if is_fewshot else ""
     )
     print(prompt)

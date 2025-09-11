@@ -12,14 +12,14 @@ client = OpenAI(
 def get_response(prompt):
     try:
         chat_response = client.chat.completions.create(
-            model="Qwen2.5-7B-Instruct",
+            model="Qwen2.5-Omni-7B",
             messages=[
-                {"role": "system", "content": "你是Ai助手，是一个得力助手。"},
+                {"role": "system", "content": "你是一个专业的仓库管理助手，能够准确理解出入库指令并生成对应的JSON格式数据。"},
                 {"role": "user", "content": prompt},
             ],
-            temperature=0,
-            top_p=0,
-            max_tokens=512,
+            temperature=0.01,
+            top_p=0.9,
+            max_tokens=1024,
             extra_body={
                 "repetition_penalty": 1.05,
             },
@@ -28,14 +28,14 @@ def get_response(prompt):
     except Exception as e:
         print(e)
         chat_response = client.chat.completions.create(
-            model="/home/sxjiang/model/Qwen2.5-7B-Instruct",
+            model="Qwen2.5-Omni-7B",
             messages=[
-                {"role": "system", "content": "你是Ai助手，是一个得力助手。"},
+                {"role": "system", "content": "你是一个专业的仓库管理助手，能够准确理解出入库指令并生成对应的JSON格式数据。"},
                 {"role": "user", "content": prompt},
             ],
-            temperature=0,
-            top_p=0,
-            max_tokens=512,
+            temperature=0.01,
+            top_p=0.9,
+            max_tokens=1024,
             extra_body={
                 "repetition_penalty": 1.05,
             },

@@ -1,9 +1,8 @@
 import os
 os.environ["GRADIO_TEMP_DIR"] = "/home/sxjiang/myproject/agent/kufang/tmp"
 import gradio as gr
-from audio_module import process_audio
-from asr_module import get_asr_text
-from llm_module import get_response,get_question_prompt
+from audio_module import process_audio, get_asr_text_omni
+from llm_module import get_response,get_question_prompt,post_process_question
 import re
 import json
 def get_json(response):
@@ -19,17 +18,16 @@ def get_json(response):
         return None
 def main(audio):
     audio_file = process_audio(audio)
-    asr_file = get_asr_text(audio_file)
-    with open(asr_file, "r") as f:
-        asr_text = f.read()
-    prompt = get_question_prompt(asr_text)
+    asr_text = get_asr_text_omni(audio_file)
+    processed_question = post_process_question(asr_text)
+    prompt = get_question_prompt(processed_question)
     response = get_response(prompt)
     response_json = get_json(response)
     output_dir = os.path.join(os.path.dirname(__file__), "tmp")
     os.makedirs(output_dir, exist_ok=True)
     output_file = os.path.join(output_dir, os.path.basename(audio_file).replace(".wav", ".json"))
-    with open(output_file, "w") as f:
-        new_dict = {"asr_text":asr_text,"response_json":response_json,"asr_file":asr_file,"audio_file":audio_file}
+    with open(output_file, "w", encoding='utf-8') as f:
+        new_dict = {"asr_text":asr_text,"post_process_text":processed_question,"response_json":response_json,"audio_file":audio_file}
         json.dump(new_dict, f,ensure_ascii=False,indent=4)
     return f"输出:\n{json.dumps(new_dict,ensure_ascii=False,indent=4)}\n结果文件位置:{output_file}"
 
