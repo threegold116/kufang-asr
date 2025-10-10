@@ -6,7 +6,7 @@
 1. conda activate kagent && python test_api.py
 2. 手动curl测试
 ```bash
-curl -X POST "http://localhost:8000/process_audio" \
+curl -X POST "http://localhost:8999/process_audio" \
      -F "audio_file=@/path/to/your/audio.wav" \
      -H "accept: application/json"
 ```
