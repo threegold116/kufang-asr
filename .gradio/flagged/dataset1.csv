@@ -1,0 +1,16 @@
+audio,output,timestamp
+.gradio/flagged/audio/c12627755eab7afca14d/audio.wav,"'输出:
+{
+    ""asr_text"": ""我受的伤\n"",
+    ""response_json"": {
+        ""deviceType"": ""THREE"",
+        ""ioNum"": null,
+        ""remark"": ""出库"",
+        ""ioFlag"": ""1"",
+        ""bitOutFlag"": ""Y"",
+        ""bitOutNum"": 3
+    },
+    ""asr_file"": ""/home/kufang/project/kufang-asr/asr_module/tmp/uploaded_e44c9d3d5d78443d93ff19eb99aaae76.txt"",
+    ""audio_file"": ""/home/kufang/project/kufang-asr/audio_module/tmp/uploaded_e44c9d3d5d78443d93ff19eb99aaae76.wav""
+}
+结果文件位置:/home/kufang/project/kufang-asr/tmp/uploaded_e44c9d3d5d78443d93ff19eb99aaae76.json",2025-09-02 08:56:01.636404

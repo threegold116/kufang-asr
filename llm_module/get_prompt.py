@@ -11,9 +11,6 @@ get_args_prompt_template = '''
 5.只输出对应的json。
 6.入库的替换词有"入"、"存"、"退还"
 7.出库的替换词有"出"、"给我"、"拿"、"借出"
-7.输入文本可能存在语音识别错误，请根据上下文和常见错误模式进行纠正：
-- "三项"、"五项" 通常应该是 "三箱"、"五箱"
-- "从一箱单相表"通常应该是 "存一箱单相表"
 
 {fewshot}
 
@@ -135,7 +132,7 @@ def get_bit_out_description(description="每种设备每箱可装的数量一定
     bit_out_description = ""
     for key,value in bit_io_config.items():
         bit_out_description+=f"{key}每箱可装{value}块，"
-    bit_out_description=bit_out_description[:-1]+"."+ description+"."+"例如：入库4块单相表，则需要整箱入库，出库4块单相表，则需要零星出库。而出库5块三相表，或出库18块单相表，则需要出库两整箱。"
+    bit_out_description=bit_out_description[:-1]+"."+ description+"."+"例如：入库4块单相表，则需要整箱入库，出库4块单相表，则需要零星出库。而出库5块三相表，或出库18块单相表，则需要出库两整箱。入库五块三相表需要入库两整箱，而入库五箱三相表就需要入库五整箱"
     return bit_out_description
 def get_fewshot():
     fewshot_json=[
@@ -152,11 +149,11 @@ def get_fewshot():
             }'''
         },
         {
-            "question":"入库一箱三相表",
+            "question":"入库五箱三相表",
             "answer": '''
             {
             "deviceType": "THREE", 
-            "ioNum": 1, 
+            "ioNum": 5, 
             "remark": "入库", 
             "ioFlag":"0", 
             "bitOutFlag":"N",
@@ -164,7 +161,7 @@ def get_fewshot():
             }'''
         },
         {
-            "question":" 出库3台单相表",
+            "question":"出库3台单相表",
             "answer": '''
             {
             "deviceType": "ONE", 
@@ -175,18 +172,17 @@ def get_fewshot():
             "bitOutNum":3
             }'''
         },
-        {  
-            "question":"给我两箱单项表",
+        {
+            "question":"入五只三相表",
             "answer": '''
             {
-            "deviceType": "ONE",
-            "ioNum": 2,
-            "remark": "出库",
-            "ioFlag": "1",
-            "bitOutFlag": "N",
+            "deviceType": "THREE", 
+            "ioNum": 2, 
+            "remark": "入库", 
+            "ioFlag":"0", 
+            "bitOutFlag":"N",
             "bitOutNum":null
-            }
-            '''
+            }'''
         }
     ]
     few_shot_prompt=""
@@ -196,13 +192,45 @@ def get_fewshot():
     few_shot_prompt=few_shot_prompt[:-1]
     return few_shot_prompt
     
+def post_process_question(question):
+    """
+    对ASR识别的问题文本进行后处理
+    """
+    # 去除首尾空白字符
+    question = question.strip()
+    
+    if len(question) >= 3:
+        pre_seq = question[:-3]
+        # 将"项"替换为"箱"
+        pre_seq = pre_seq.replace("项", "箱").replace("香", "箱")
+        question = pre_seq + question[-3:]
+        
+        # 检查最后三个字是否为"单相表"或"三相表"
+        last_three = question[-3:]
+        
+        # 如果最后三个字不是"单相表"或"三相表"，尝试修正
+        if last_three not in ["单相表", "三相表"]:
+            # 根据文本内容推测
+            if "单" in last_three or "一" in last_three:
+                question = pre_seq + "单相表"
+            elif "三" in last_three:
+                question = pre_seq + "三相表"
+            else:
+                # 默认添加三相表
+                question = pre_seq + "三相表"
+    
+    return question
+
 def get_question_prompt(question,is_fewshot=True):
+    processed_question = post_process_question(question)
+    
     prompt = get_args_prompt_template.format(
         args_description=get_args_description(),
         bit_out_description=get_bit_out_description(),
-        question=question,
+        question=processed_question,
         fewshot=get_fewshot() if is_fewshot else ""
     )
     print(prompt)
     return prompt
+    
     

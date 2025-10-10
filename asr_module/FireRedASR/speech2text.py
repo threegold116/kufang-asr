@@ -12,7 +12,7 @@ from fireredasr.models.fireredasr import FireRedAsr
 @dataclass
 class ASRArgs:
     asr_type: str = "aed"
-    model_dir: str = "/home/sxjiang/model/FireRedASR-AED-L"
+    model_dir: str = "/home/kufang/model/FireRedASR-AED-L"
     wav_path: str = "/home/sxjiang/myproject/agent/kufang/asr_module/FireRedASR/examples/wav/BAC009S0764W0121.wav"
     wav_paths: list = None
     wav_dir: str = None

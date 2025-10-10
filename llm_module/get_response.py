@@ -28,7 +28,7 @@ def get_response(prompt):
     except Exception as e:
         print(e)
         chat_response = client.chat.completions.create(
-            model="/home/sxjiang/model/Qwen2.5-7B-Instruct",
+            model="/home/kufang/model/Qwen2.5-7B-Instruct",
             messages=[
                 {"role": "system", "content": "你是Ai助手，是一个得力助手。"},
                 {"role": "user", "content": prompt},

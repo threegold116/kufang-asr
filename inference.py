@@ -51,7 +51,7 @@ def process_test_item(item):
 
 def main():
     # 读取测试数据
-    with open('/home/sxjiang/myproject/agent/kufang/test.json', 'r') as f:
+    with open('/home/kufang/project/kufang-asr/test.json', 'r') as f:
         test_data = json.load(f)
     
     results = []
