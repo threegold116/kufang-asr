@@ -1,1 +1,1 @@
-from .get_audio import process_audio
+from .get_audio import process_audio, get_asr_text_omni

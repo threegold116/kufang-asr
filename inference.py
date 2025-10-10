@@ -1,7 +1,7 @@
 import os
 import json
-from asr_module import get_asr_text
-from llm_module import get_response, get_question_prompt
+from audio_module import get_asr_text_omni
+from llm_module import get_response, get_question_prompt, post_process_question
 from main_demo import get_json
 
 def compare_json(response_json, golden_json):
@@ -28,12 +28,9 @@ def process_test_item(item):
     golden_json = item['golden_json']
     expected_text = item['text']
     
-    asr_file = get_asr_text(wav_path)
-    
-    with open(asr_file, "r") as f:
-        asr_text = f.read()
-    
-    prompt = get_question_prompt(asr_text)
+    asr_text = get_asr_text_omni(wav_path)
+    process_question = post_process_question(asr_text)
+    prompt = get_question_prompt(process_question)
     response = get_response(prompt)
     response_json = get_json(response)
     
