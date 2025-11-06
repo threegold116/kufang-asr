@@ -148,6 +148,18 @@ def get_fewshot():
             "bitOutNum":null
             }'''
         },
+                {
+            "question":"入五只三相表",
+            "answer": '''
+            {
+            "deviceType": "THREE", 
+            "ioNum": 2, 
+            "remark": "入库", 
+            "ioFlag":"0", 
+            "bitOutFlag":"N",
+            "bitOutNum":null
+            }'''
+        },
         {
             "question":"入库五箱三相表",
             "answer": '''
@@ -161,7 +173,7 @@ def get_fewshot():
             }'''
         },
         {
-            "question":"出库3台单相表",
+            "question":"出库三台单相表",
             "answer": '''
             {
             "deviceType": "ONE", 
@@ -173,13 +185,37 @@ def get_fewshot():
             }'''
         },
         {
-            "question":"入五只三相表",
+            "question":"出库八箱单相表",
+            "answer": '''
+            {
+            "deviceType": "ONE", 
+            "ioNum": 8, 
+            "remark": "出库", 
+            "ioFlag":"1", 
+            "bitOutFlag":"N",
+            "bitOutNum":null
+            }'''
+        },
+        {
+            "question":"出库一箱单相表",
+            "answer": '''
+            {
+            "deviceType": "ONE", 
+            "ioNum": 1, 
+            "remark": "出库", 
+            "ioFlag":"1", 
+            "bitOutFlag":"N",
+            "bitOutNum":null
+            }'''
+        },
+        {
+            "question":"出库七箱三相表",
             "answer": '''
             {
             "deviceType": "THREE", 
-            "ioNum": 2, 
-            "remark": "入库", 
-            "ioFlag":"0", 
+            "ioNum": 7, 
+            "remark": "出库", 
+            "ioFlag":"1", 
             "bitOutFlag":"N",
             "bitOutNum":null
             }'''
@@ -196,13 +232,34 @@ def post_process_question(question):
     """
     对ASR识别的问题文本进行后处理
     """
+    import re
+    
     # 去除首尾空白字符
     question = question.strip()
+
+    # 一些待添加的纠正
+    corrections = {
+        r'意向': '一箱',
+        r'亮相': '两箱',
+        r'期向': '七箱',
+        r'气象': '七箱',
+        r'出户': '出库',
+        r'入户': '入库',
+        r'从': '存',
+        r'异': '一',
+        r'气': '七',
+        r'就': '九',
+    }
+    
+    for pattern, replacement in corrections.items():
+        question = re.sub(pattern, replacement, question)
     
     if len(question) >= 3:
         pre_seq = question[:-3]
         # 将"项"替换为"箱"
+        # 将"相"替换为"箱"
         pre_seq = pre_seq.replace("项", "箱")
+        pre_seq = pre_seq.replace("相", "箱")
         question = pre_seq + question[-3:]
         
         # 检查最后三个字是否为"单相表"或"三相表"

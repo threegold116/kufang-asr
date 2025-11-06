@@ -33,5 +33,33 @@ def test_audio_api(audio_file_path, api_url="http://localhost:8999"):
 
 if __name__ == "__main__":
     # 测试音频文件路径
-    audio_file = "/home/sxjiang/myproject/multimodal/Omni-Cross/ChatTTS/output/output_2.wav"
+    # audio_file = "/home/sxjiang/myproject/multimodal/Omni-Cross/ChatTTS/output/output_2.wav"
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/1.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/3.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/4.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/5.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/6.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/7.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/8.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/9.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/10.wav"
+    test_audio_api(audio_file)
+
+    audio_file = "/home/kufang/project/kufang-asr/data/audio_2/11.wav"
     test_audio_api(audio_file)

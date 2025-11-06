@@ -2,9 +2,9 @@ import requests
 import base64
 import json
 
-wav_path = '/home/sxjiang/myproject/agent/kufang/1-20250711205147.wav'
+wav_path = '/home/kufang/project/kufang-asr/data/audio_2/cn.wav'
 ip_config = "127.0.0.1"
-port_config = "8888"  # 使用你的fastchat端口
+port_config = "8888"  # 使用你的vllm端口
 
 # 读取音频文件并编码为base64
 with open(wav_path, 'rb') as audio_file:

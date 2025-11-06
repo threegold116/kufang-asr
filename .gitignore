@@ -1,9 +1,9 @@
 *.log
-*/tmp/*
+/tmp/
+*/tmp/
 results/*
 .vscode/*
 *.log.*
 */__pycache__/*
 *.pyc
-*.wav
 *.json

@@ -8,5 +8,5 @@ def get_asr_text(audio_path):
 
 
 if __name__ == "__main__":
-    audio_path = "/home/sxjiang/myproject/agent/kufang/asr_module/FireRedASR/examples/wav/BAC009S0764W0121.wav"
+    audio_path = "/home/kufang/project/kufang-asr/data/audio/output_4.wav"
     print(get_asr_text(audio_path))

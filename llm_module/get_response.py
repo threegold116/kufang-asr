@@ -1,41 +1,50 @@
 import json
 from openai import OpenAI
 import sys
-# Set OpenAI's API key and API base to use vLLM's API server.
-openai_api_key = "EMPTY"
-openai_api_base = "http://localhost:8888/v1"
+import os
+
+# 添加项目根目录到路径
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from config import get_vllm_base_url, get_openai_api_key, VLLM_MODEL_NAME
+
+# 使用配置模块获取动态地址
+openai_api_key = get_openai_api_key()
+openai_api_base = get_vllm_base_url()
+
+print(f"[LLM] Initializing OpenAI client with base URL: {openai_api_base}")
 
 client = OpenAI(
     api_key=openai_api_key,
     base_url=openai_api_base,
 )
+
 def get_response(prompt):
     try:
         chat_response = client.chat.completions.create(
-            model="Qwen2.5-Omni-7B",
+            model=VLLM_MODEL_NAME,
             messages=[
                 {"role": "system", "content": "你是一个专业的仓库管理助手，能够准确理解出入库指令并生成对应的JSON格式数据。"},
                 {"role": "user", "content": prompt},
             ],
             temperature=0.01,
             top_p=0.9,
-            max_tokens=1024,
+            max_tokens=2048,
             extra_body={
                 "repetition_penalty": 1.05,
             },
         )
         # print("Chat response:", chat_response)
     except Exception as e:
-        print(e)
+        print(f"[LLM] First attempt failed: {e}")
         chat_response = client.chat.completions.create(
-            model="Qwen2.5-Omni-7B",
+            model=VLLM_MODEL_NAME,
             messages=[
                 {"role": "system", "content": "你是一个专业的仓库管理助手，能够准确理解出入库指令并生成对应的JSON格式数据。"},
                 {"role": "user", "content": prompt},
             ],
             temperature=0.01,
             top_p=0.9,
-            max_tokens=1024,
+            max_tokens=2048,
             extra_body={
                 "repetition_penalty": 1.05,
             },
