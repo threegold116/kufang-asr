@@ -291,5 +291,105 @@ def get_question_prompt(question,is_fewshot=True):
     )
     print(prompt)
     return prompt
+
+
+# 确认/取消识别的提示词模板
+confirm_prompt_template = '''
+你是一个语音识别结果分类助手。你的任务是判断用户说的是"确定"还是"取消"。
+
+输入的文本可能是语音识别的结果，可能存在识别错误，但你需要根据语义判断用户的真实意图。
+
+判断规则：
+1. 如果文本表达的是肯定、确认、同意的意思，输出"确定"
+   - 例如："确定"、"确认"、"好的"、"可以"、"是的"、"同意"、"OK"等
+2. 如果文本表达的是否定、取消、拒绝的意思，输出"取消"
+   - 例如："取消"、"不"、"不要"、"否"、"不同意"、"拒绝"等
+3. 对于语音识别可能的错误，要根据发音相似度判断：
+   - "确定"的近音词："去定"、"取定"、"确顶"等应判断为"确定"
+   - "取消"的近音词："去消"、"曲消"、"取销"等应判断为"取消"
+
+请只输出一个JSON格式的结果，不要有其他内容。
+
+{fewshot}
+
+输入文本：{text}
+输出：
+'''
+
+def get_confirm_fewshot():
+    """获取确认/取消识别的few-shot示例"""
+    fewshot_examples = [
+        {
+            "text": "确定",
+            "answer": '''
+{
+    "resultFlag": "确定"
+}'''
+        },
+        {
+            "text": "取消",
+            "answer": '''
+{
+    "resultFlag": "取消"
+}'''
+        },
+        {
+            "text": "好的",
+            "answer": '''
+{
+    "resultFlag": "确定"
+}'''
+        },
+        {
+            "text": "不要",
+            "answer": '''
+{
+    "resultFlag": "取消"
+}'''
+        },
+        {
+            "text": "可以",
+            "answer": '''
+{
+    "resultFlag": "确定"
+}'''
+        },
+        {
+            "text": "确认",
+            "answer": '''
+{
+    "resultFlag": "确定"
+}'''
+        }
+    ]
+    
+    few_shot_prompt = ""
+    for example in fewshot_examples:
+        few_shot_prompt += f"输入文本：{example['text']}\n"
+        few_shot_prompt += f"输出：\n```json\n{example['answer']}\n```\n\n"
+    
+    return few_shot_prompt.strip()
+
+
+def get_confirm_prompt(text, is_fewshot=True):
+    """
+    构建确认/取消识别的提示词
+    
+    Args:
+        text: 语音识别后的文本
+        is_fewshot: 是否包含few-shot示例
+    
+    Returns:
+        构建好的提示词
+    """
+    processed_text = text.strip()
+    
+    prompt = confirm_prompt_template.format(
+        text=processed_text,
+        fewshot=get_confirm_fewshot() if is_fewshot else ""
+    )
+    
+    print(prompt)
+    return prompt
     
     
